@@ -75,6 +75,7 @@ def page(file, title, desc, body, og_img="hero-classroom"):
 </footer>
 <script src="/assets/site.js" defer></script>
 {'<script src="/assets/gallery.js" defer></script>' if file == "gallery.html" else ''}
+{'<script src="/assets/home.js" defer></script>' if file == "index.html" else ''}
 </body>
 </html>
 """
@@ -90,7 +91,15 @@ def next_link(prev, nxt):
 # ---------------- HOME ----------------
 home = f"""
 <section class="hero" style="padding:0">
-  {img("hero-classroom", "The BTT 413 cohort in session", "bg", False, "eager")}
+  <div class="slides" aria-hidden="true">
+    {img("hero-classroom", "The BTT 413 cohort in session", "bg slide active", False, "eager")}
+    {img("njorori-1", "Njorori on the field", "bg slide", False)}
+    {img("bike-track", "Track sprints on red clay", "bg slide", False)}
+    {img("knots-demo-4", "Knot demonstration", "bg slide", False)}
+    {img("kati-1", "Kati, the evasion game", "bg slide", False)}
+    {img("bamboo", "In and Out the Bamboo Forest", "bg slide", False)}
+  </div>
+  <div class="dots" role="group" aria-label="Choose slide"></div>
   <div class="wrap">
     <span class="tag">TourismYP · BTT 413</span>
     <h1>Adventure Awaits</h1>
@@ -163,6 +172,23 @@ home = f"""
       </div>
       <div class="photo reveal">{img("kitchen-prep", "Food prep station in the field")}</div>
     </div>
+  </div>
+</section>
+
+<section id="latest" hidden>
+  <div class="wrap">
+    <span class="eyebrow">Fresh from the field</span>
+    <h2>Latest photos</h2>
+    <div class="grid-photos" id="latestGrid"></div>
+    <div class="btns"><a class="btn btn-dark" href="/gallery.html">See the full gallery →</a></div>
+  </div>
+</section>
+
+<section class="on-grad" id="videos">
+  <div class="wrap">
+    <span class="eyebrow">Watch</span>
+    <h2>Videos</h2>
+    <div class="vgrid" id="videoGrid"><p class="vempty">Videos from the field will appear here soon.</p></div>
   </div>
 </section>
 

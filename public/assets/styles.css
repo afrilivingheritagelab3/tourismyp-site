@@ -166,3 +166,16 @@ a.card:hover{transform:translateY(-4px)}
 .reveal.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
 @media (max-width:600px){.masonry{columns:2;column-gap:10px}.tile{margin-bottom:10px}.tile figcaption{padding:8px 10px;font-size:.8rem}}
+
+/* hero slideshow */
+.hero .slide{opacity:0;transition:opacity 1.4s ease}
+.hero .slide.active{opacity:1}
+.hero .dots{position:absolute;z-index:2;right:max(16px,calc((100% - 1160px)/2));bottom:26px;display:flex;gap:8px}
+.hero .dots button{width:11px;height:11px;border-radius:50%;border:1px solid rgba(255,255,255,.8);background:transparent;padding:0;cursor:pointer}
+.hero .dots button[aria-current="true"]{background:var(--gold);border-color:var(--gold)}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-top:24px}
+.vgrid .v{background:rgba(0,0,0,.25);border-radius:14px;overflow:hidden}
+.vgrid .vf{position:relative;aspect-ratio:16/9}
+.vgrid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vgrid .vc{padding:10px 14px;font-size:.92rem}
+.vempty{opacity:.9;margin:0}

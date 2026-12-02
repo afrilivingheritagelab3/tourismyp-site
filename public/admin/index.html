@@ -67,6 +67,7 @@ input[type=text],input[type=password],input[type=url],select{width:100%;padding:
         <input id="video" type="url" placeholder="https://youtu.be/…">
         <label for="cat">Category</label><select id="cat"></select>
         <label for="cap">Caption</label><input id="cap" type="text" maxlength="160" placeholder="What is happening in the photo?">
+        <label class="chk"><input type="checkbox" id="feat" checked> Show in the home page slideshow</label>
         <label class="chk"><input type="checkbox" id="sens"> Blur until viewer clicks (sensitive content)</label>
         <button class="btn btn-gold" style="margin-top:18px;width:100%;justify-content:center" id="go">Publish to gallery</button>
         <div id="upMsg" class="msg" role="status"></div>
@@ -112,6 +113,7 @@ async function refresh() {
       <div class="b">
         <input type="text" value="${esc(i.caption)}" data-f="caption" maxlength="160" placeholder="Caption">
         <select data-f="category">${cats.map((c) => `<option ${c === i.category ? 'selected' : ''}>${c}</option>`).join('')}</select>
+        <label class="chk" style="margin:0 0 8px"><input type="checkbox" data-f="featured" ${i.featured ? 'checked' : ''} ${i.type === 'video' ? 'disabled' : ''}> Home slideshow</label>
         <div class="row"><label class="chk" style="margin:0"><input type="checkbox" data-f="sensitive" ${i.sensitive ? 'checked' : ''}> Blur</label><button type="button" class="del">Delete</button></div>
       </div></div>`).join('') : '<div class="empty" style="grid-column:1/-1">Nothing uploaded yet. Add your first photo.</div>';
 }
@@ -152,7 +154,7 @@ $('upForm').onsubmit = async (e) => {
   const msg = $('upMsg'); msg.className = 'msg';
   if (!picked.length && !$('video').value.trim()) { msg.className = 'msg err'; msg.textContent = 'Choose a photo or paste a YouTube link.'; return; }
   $('go').disabled = true; let done = 0, fail = 0;
-  const base = () => { const f = new FormData(); f.set('category', $('cat').value); f.set('caption', $('cap').value); f.set('sensitive', $('sens').checked); return f; };
+  const base = () => { const f = new FormData(); f.set('category', $('cat').value); f.set('caption', $('cap').value); f.set('sensitive', $('sens').checked); f.set('featured', $('feat').checked); return f; };
   try {
     for (const p of picked) {
       msg.textContent = `Uploading ${done + fail + 1} of ${picked.length}…`;

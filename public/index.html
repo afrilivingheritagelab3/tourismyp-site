@@ -30,7 +30,15 @@
 <main>
 
 <section class="hero" style="padding:0">
-  <img src="/img/hero-classroom.jpg" alt="The BTT 413 cohort in session" class="bg" loading="eager" decoding="async">
+  <div class="slides" aria-hidden="true">
+    <img src="/img/hero-classroom.jpg" alt="The BTT 413 cohort in session" class="bg slide active" loading="eager" decoding="async">
+    <img src="/img/njorori-1.jpg" alt="Njorori on the field" class="bg slide" loading="lazy" decoding="async">
+    <img src="/img/bike-track.jpg" alt="Track sprints on red clay" class="bg slide" loading="lazy" decoding="async">
+    <img src="/img/knots-demo-4.jpg" alt="Knot demonstration" class="bg slide" loading="lazy" decoding="async">
+    <img src="/img/kati-1.jpg" alt="Kati, the evasion game" class="bg slide" loading="lazy" decoding="async">
+    <img src="/img/bamboo.jpg" alt="In and Out the Bamboo Forest" class="bg slide" loading="lazy" decoding="async">
+  </div>
+  <div class="dots" role="group" aria-label="Choose slide"></div>
   <div class="wrap">
     <span class="tag">TourismYP · BTT 413</span>
     <h1>Adventure Awaits</h1>
@@ -106,6 +114,23 @@
   </div>
 </section>
 
+<section id="latest" hidden>
+  <div class="wrap">
+    <span class="eyebrow">Fresh from the field</span>
+    <h2>Latest photos</h2>
+    <div class="grid-photos" id="latestGrid"></div>
+    <div class="btns"><a class="btn btn-dark" href="/gallery.html">See the full gallery →</a></div>
+  </div>
+</section>
+
+<section class="on-grad" id="videos">
+  <div class="wrap">
+    <span class="eyebrow">Watch</span>
+    <h2>Videos</h2>
+    <div class="vgrid" id="videoGrid"><p class="vempty">Videos from the field will appear here soon.</p></div>
+  </div>
+</section>
+
 <section id="services">
   <div class="wrap split">
     <div class="photo tall reveal"><img src="/img/services-session.jpg" alt="Cohort member during a planning session" loading="lazy" decoding="async" data-lightbox data-caption="Cohort member during a planning session"></div>
@@ -143,5 +168,6 @@
 </footer>
 <script src="/assets/site.js" defer></script>
 
+<script src="/assets/home.js" defer></script>
 </body>
 </html>

@@ -40,13 +40,14 @@ export default async (req: Request, context: Context) => {
     const category = CATEGORIES.includes(String(form.get("category"))) ? String(form.get("category")) : "Other";
     const caption = String(form.get("caption") || "").slice(0, 160);
     const sensitive = form.get("sensitive") === "true";
+    const featured = form.get("featured") === "true";
     const id = crypto.randomUUID();
     const video = String(form.get("video") || "").trim();
 
     if (video) {
       const yt = youtubeId(video);
       if (!yt) return json({ error: "Only YouTube links are supported for video" }, 400);
-      const item = { id, type: "video", youtube: yt, category, caption, sensitive, createdAt: Date.now() };
+      const item = { id, type: "video", youtube: yt, category, caption, sensitive, featured: false, createdAt: Date.now() };
       await meta.setJSON(id, item);
       return json(item, 201);
     }
@@ -55,7 +56,7 @@ export default async (req: Request, context: Context) => {
     if (!ALLOWED.includes(file.type)) return json({ error: "Use a JPG, PNG or WebP image" }, 400);
     if (file.size > MAX_BYTES) return json({ error: "Image is too large (max 4 MB)" }, 413);
     await files.set(id, await file.arrayBuffer(), { metadata: { type: file.type } });
-    const item = { id, type: "image", src: `/api/media/${id}`, category, caption, sensitive, createdAt: Date.now() };
+    const item = { id, type: "image", src: `/api/media/${id}`, category, caption, sensitive, featured, createdAt: Date.now() };
     await meta.setJSON(id, item);
     return json(item, 201);
   }
@@ -70,6 +71,7 @@ export default async (req: Request, context: Context) => {
     if (typeof b.caption === "string") cur.caption = b.caption.slice(0, 160);
     if (CATEGORIES.includes(b.category)) cur.category = b.category;
     if (typeof b.sensitive === "boolean") cur.sensitive = b.sensitive;
+    if (typeof b.featured === "boolean") cur.featured = b.featured;
     await meta.setJSON(id, cur);
     return json(cur);
   }
