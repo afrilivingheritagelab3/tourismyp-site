@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Dashboard | TourismYP Outdoor Club</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/styles.css">
+<style>
+body{background:#eef3ef}
+.bar{background:#05434b;color:#fff;padding:14px 0}.bar .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.bar a{color:#fff;opacity:.85;font-size:.9rem}
+.box{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:26px}
+.login{max-width:420px;margin:12vh auto}
+label{display:block;font-weight:600;font-size:.88rem;margin:14px 0 6px}
+input[type=text],input[type=password],input[type=url],select{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fff}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:26px 0}
+.stat{background:#fff;border-radius:14px;padding:16px 18px;box-shadow:var(--shadow)}
+.stat b{display:block;font-family:var(--serif);font-size:2rem;color:var(--teal-deep);line-height:1}
+.stat span{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+.layout{display:grid;grid-template-columns:380px 1fr;gap:24px;align-items:start}
+@media (max-width:900px){.layout{grid-template-columns:1fr}}
+.drop{border:2px dashed #9cc9c4;border-radius:14px;padding:26px;text-align:center;cursor:pointer;color:var(--ink-soft);background:#f5fbfa}
+.drop.over{background:#dff3ef;border-color:var(--teal)}
+.previews{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;margin-top:12px}
+.previews img{aspect-ratio:1;object-fit:cover;border-radius:8px;width:100%}
+.msg{margin-top:12px;font-size:.92rem}.err{color:#b3261e}.ok{color:#1e6b34}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:14px}
+.it{background:#fff;border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+.it img,.it .vid{width:100%;aspect-ratio:4/3;object-fit:cover;background:#cfe3dc;display:grid;place-items:center}
+.it .b{padding:12px}
+.it input,.it select{padding:8px 10px;font-size:.88rem;margin-bottom:8px}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:.84rem}
+.del{background:none;border:0;color:#b3261e;font-weight:600;cursor:pointer;font:inherit;font-size:.84rem}
+.chk{display:flex;gap:8px;align-items:center;font-weight:400;margin:12px 0 0}
+.chk input{width:auto}
+[hidden]{display:none!important}
+.sep{text-align:center;color:var(--ink-soft);font-size:.82rem;margin:14px 0 0}
+</style>
+</head>
+<body>
+<div id="loginView" class="wrap" hidden>
+  <form class="box login" id="loginForm">
+    <span class="eyebrow">Admin</span>
+    <h2 style="font-size:1.8rem">Club dashboard</h2>
+    <label for="pw">Password</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <button class="btn btn-dark" style="margin-top:18px;width:100%;justify-content:center">Sign in</button>
+    <div id="loginMsg" class="msg err" role="alert"></div>
+  </form>
+</div>
+
+<div id="appView" hidden>
+  <div class="bar"><div class="wrap"><strong style="font-family:var(--serif);font-size:1.2rem">TourismYP · Dashboard</strong><span><a href="/gallery.html" target="_blank" rel="noopener">View gallery ↗</a> &nbsp; <a href="#" id="logout">Sign out</a></span></div></div>
+  <div class="wrap">
+    <div class="stats" id="stats"></div>
+    <div class="layout">
+      <form class="box" id="upForm">
+        <h3>Add to gallery</h3>
+        <div class="drop" id="drop" tabindex="0" role="button">Drop photos here or <u>browse</u><br><small>JPG, PNG or WebP. Photos are resized automatically.</small></div>
+        <input type="file" id="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+        <div class="previews" id="previews"></div>
+        <div class="sep">— or add a video —</div>
+        <label for="video">YouTube link</label>
+        <input id="video" type="url" placeholder="https://youtu.be/…">
+        <label for="cat">Category</label><select id="cat"></select>
+        <label for="cap">Caption</label><input id="cap" type="text" maxlength="160" placeholder="What is happening in the photo?">
+        <label class="chk"><input type="checkbox" id="sens"> Blur until viewer clicks (sensitive content)</label>
+        <button class="btn btn-gold" style="margin-top:18px;width:100%;justify-content:center" id="go">Publish to gallery</button>
+        <div id="upMsg" class="msg" role="status"></div>
+      </form>
+      <div>
+        <h3>Uploaded items <span class="muted" style="font-size:.9rem;font-weight:400">(built-in photos from the portfolio are always shown too)</span></h3>
+        <div id="items" class="items"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+let cats = [], picked = [];
+const api = async (path, opt = {}) => {
+  const r = await fetch('/api/admin/' + path, { credentials: 'same-origin', ...opt });
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401 && path !== 'login') { show(false); }
+  if (!r.ok) throw new Error(d.error || 'Something went wrong');
+  return d;
+};
+function show(authed) { $('loginView').hidden = authed; $('appView').hidden = !authed; if (authed) refresh(); }
+
+$('loginForm').onsubmit = async (e) => {
+  e.preventDefault(); $('loginMsg').textContent = '';
+  try { await api('login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: $('pw').value }) }); $('pw').value = ''; show(true); }
+  catch (err) { $('loginMsg').textContent = err.message; }
+};
+$('logout').onclick = async (e) => { e.preventDefault(); await api('logout'); show(false); };
+
+async function refresh() {
+  const { items, categories } = await api('list');
+  cats = categories;
+  $('cat').innerHTML = cats.map((c) => `<option>${c}</option>`).join('');
+  const count = (c) => items.filter((i) => i.category === c).length;
+  const week = items.filter((i) => i.createdAt > Date.now() - 7 * 864e5).length;
+  $('stats').innerHTML = [['Uploaded', items.length], ['Photos', items.filter((i) => i.type === 'image').length], ['Videos', items.filter((i) => i.type === 'video').length], ['This week', week], ['Built-in', 31]]
+    .map(([l, n]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('');
+  const esc = (s) => String(s || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  $('items').innerHTML = items.length ? items.map((i) => `
+    <div class="it" data-id="${i.id}">
+      ${i.type === 'video' ? `<div class="vid">▶ YouTube</div>` : `<img src="${i.src}" alt="" loading="lazy">`}
+      <div class="b">
+        <input type="text" value="${esc(i.caption)}" data-f="caption" maxlength="160" placeholder="Caption">
+        <select data-f="category">${cats.map((c) => `<option ${c === i.category ? 'selected' : ''}>${c}</option>`).join('')}</select>
+        <div class="row"><label class="chk" style="margin:0"><input type="checkbox" data-f="sensitive" ${i.sensitive ? 'checked' : ''}> Blur</label><button type="button" class="del">Delete</button></div>
+      </div></div>`).join('') : '<div class="empty" style="grid-column:1/-1">Nothing uploaded yet. Add your first photo.</div>';
+}
+$('items').addEventListener('change', async (e) => {
+  const f = e.target.dataset.f; if (!f) return;
+  const id = e.target.closest('.it').dataset.id;
+  const v = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+  try { await api('item/' + id, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ [f]: v }) }); } catch (err) { alert(err.message); }
+});
+$('items').addEventListener('click', async (e) => {
+  if (!e.target.classList.contains('del')) return;
+  if (!confirm('Delete this item from the gallery?')) return;
+  await api('item/' + e.target.closest('.it').dataset.id, { method: 'DELETE' }); refresh();
+});
+
+// pick + shrink images in the browser (keeps uploads under the size limit)
+const drop = $('drop');
+drop.onclick = () => $('file').click();
+drop.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') $('file').click(); };
+['dragover', 'dragenter'].forEach((n) => drop.addEventListener(n, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach((n) => drop.addEventListener(n, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', (e) => addFiles(e.dataTransfer.files));
+$('file').onchange = (e) => addFiles(e.target.files);
+function addFiles(list) {
+  picked = [...picked, ...[...list].filter((f) => /^image\/(jpeg|png|webp)$/.test(f.type))];
+  $('previews').innerHTML = ''; picked.forEach((f) => { const im = new Image(); im.src = URL.createObjectURL(f); $('previews').appendChild(im); });
+  $('upMsg').textContent = picked.length ? picked.length + ' photo(s) ready' : '';
+}
+async function shrink(file) {
+  const bmp = await createImageBitmap(file);
+  const s = Math.min(1, 1800 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  return new Promise((r) => c.toBlob(r, 'image/jpeg', 0.84));
+}
+$('upForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const msg = $('upMsg'); msg.className = 'msg';
+  if (!picked.length && !$('video').value.trim()) { msg.className = 'msg err'; msg.textContent = 'Choose a photo or paste a YouTube link.'; return; }
+  $('go').disabled = true; let done = 0, fail = 0;
+  const base = () => { const f = new FormData(); f.set('category', $('cat').value); f.set('caption', $('cap').value); f.set('sensitive', $('sens').checked); return f; };
+  try {
+    for (const p of picked) {
+      msg.textContent = `Uploading ${done + fail + 1} of ${picked.length}…`;
+      const f = base(); f.set('file', new File([await shrink(p)], 'photo.jpg', { type: 'image/jpeg' }));
+      try { await api('upload', { method: 'POST', body: f }); done++; } catch (er) { fail++; msg.className = 'msg err'; msg.textContent = er.message; }
+    }
+    if ($('video').value.trim()) { const f = base(); f.set('video', $('video').value.trim()); try { await api('upload', { method: 'POST', body: f }); done++; } catch (er) { fail++; msg.className = 'msg err'; msg.textContent = er.message; } }
+  } finally { $('go').disabled = false; }
+  if (done) { msg.className = 'msg ok'; msg.textContent = `Published ${done} item(s)${fail ? `, ${fail} failed` : ''}. They are live on the gallery now.`; picked = []; $('previews').innerHTML = ''; $('video').value = ''; $('cap').value = ''; $('file').value = ''; refresh(); }
+};
+api('session').then((s) => show(s.authed)).catch(() => show(false));
+</script>
+</body>
+</html>
